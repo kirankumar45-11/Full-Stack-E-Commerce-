@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load account socialaccount %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% trans "Sign In" %} - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-6">
+    <div class="max-w-md w-full space-y-8 glass p-10 rounded-3xl animate-fade-in border border-white/20">
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">{% trans "Sign In" %}</h2>
+            <p class="text-gray-500 dark:text-gray-400">
+                {% blocktrans %}New here? <a href="{{ signup_url }}" class="text-primary font-bold hover:underline">Create an account</a>{% endblocktrans %}
+            </p>
+        </div>
+
+        <form class="space-y-6" method="POST" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            <div class="space-y-4">
+                {{ form|crispy }}
+            </div>
+            
+            {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+            {% endif %}
+
+            <div class="flex items-center justify-between">
+                <a href="{% url 'account_reset_password' %}" class="text-sm text-primary font-medium hover:underline">
+                    {% trans "Forgot your password?" %}
+                </a>
+            </div>
+
+            <button type="submit" class="w-full btn-premium py-4 shadow-xl shadow-primary/20">
+                {% trans "Sign In" %}
+            </button>
+        </form>
+
+        <div class="relative py-8">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-100 dark:border-slate-800"></div></div>
+            <div class="relative flex justify-center text-sm"><span class="px-4 bg-white dark:bg-slate-900 text-gray-500 font-medium">Or continue with</span></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <button class="flex items-center justify-center py-3 border border-gray-200 dark:border-slate-700 rounded-2xl hover:bg-gray-50 dark:hover:bg-slate-800 transition-all hover:shadow-md">
+                <i class="fab fa-google text-red-500 mr-2 text-lg"></i> Google
+            </button>
+            <button class="flex items-center justify-center py-3 border border-gray-200 dark:border-slate-700 rounded-2xl hover:bg-gray-50 dark:hover:bg-slate-800 transition-all hover:shadow-md">
+                <i class="fab fa-facebook text-blue-600 mr-2 text-lg"></i> Facebook
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

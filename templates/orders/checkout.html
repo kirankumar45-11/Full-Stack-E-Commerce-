@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Checkout - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-12">Elegant <span class="text-primary">Checkout</span></h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <!-- Checkout Form -->
+        <div class="lg:col-span-2">
+            <div class="glass p-10 rounded-3xl animate-fade-in">
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-8">Shipping Information</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {{ form.first_name|as_crispy_field }}
+                        {{ form.last_name|as_crispy_field }}
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {{ form.email|as_crispy_field }}
+                        {{ form.phone|as_crispy_field }}
+                    </div>
+                    {{ form.address|as_crispy_field }}
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {{ form.city|as_crispy_field }}
+                        {{ form.country|as_crispy_field }}
+                        {{ form.zip_code|as_crispy_field }}
+                    </div>
+
+                    <div class="mt-12 flex justify-end">
+                        <button type="submit" class="btn-premium px-12">
+                            Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <aside class="space-y-8">
+            <div class="glass p-8 rounded-3xl sticky top-24">
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">Your Order</h3>
+                
+                <div class="space-y-6 mb-8 max-h-96 overflow-y-auto pr-2">
+                    {% for item in cart.items.all %}
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden glass-card shrink-0">
+                            {% if item.product.images.all %}
+                            <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-gray-800 dark:text-white text-sm truncate">{{ item.product.name }}</p>
+                            <p class="text-xs text-gray-500">{{ item.quantity }} x ${{ item.product.get_price }}</p>
+                        </div>
+                        <p class="font-bold text-gray-800 dark:text-white text-sm">${{ item.subtotal }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="space-y-4 pt-6 border-t border-gray-100 dark:border-slate-800">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Subtotal</span>
+                        <span class="font-bold text-gray-900 dark:text-white">${{ cart.total_price }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Shipping</span>
+                        <span class="text-green-500 font-bold">Free</span>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 dark:border-slate-800 flex justify-between">
+                        <span class="text-lg font-bold text-gray-900 dark:text-white">Total</span>
+                        <span class="text-2xl font-bold text-primary">${{ cart.total_price }}</span>
+                    </div>
+                </div>
+
+                <!-- Coupon Code -->
+                <div class="mt-8">
+                    <form action="{% url 'orders:apply_coupon' %}" method="POST" class="flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="code" placeholder="Coupon Code" class="flex-1 bg-gray-100 dark:bg-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none">
+                        <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-xl text-sm font-bold hover:bg-black transition-colors">Apply</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

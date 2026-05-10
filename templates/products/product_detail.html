@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+        <!-- Product Gallery -->
+        <div class="space-y-6" x-data="{ activeImg: '{% if product.images.first %}{{ product.images.first.image.url }}{% endif %}' }">
+            <div class="aspect-square rounded-3xl overflow-hidden glass-card">
+                {% if product.images.all %}
+                <img :src="activeImg" alt="{{ product.name }}" class="w-full h-full object-cover">
+                {% else %}
+                <div class="w-full h-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i class="fas fa-image text-9xl text-gray-200 dark:text-slate-700"></i>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="grid grid-cols-4 gap-4">
+                {% for img in product.images.all %}
+                <button @click="activeImg = '{{ img.image.url }}'" class="aspect-square rounded-2xl overflow-hidden glass-card border-2 transition-all" :class="activeImg === '{{ img.image.url }}' ? 'border-primary' : 'border-transparent'">
+                    <img src="{{ img.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="space-y-8 animate-fade-in">
+            <div>
+                <p class="text-primary font-bold uppercase tracking-widest text-sm mb-2">{{ product.category.name }}</p>
+                <h1 class="text-5xl font-bold text-gray-900 dark:text-white leading-tight">{{ product.name }}</h1>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="flex text-accent">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <span class="text-gray-500 text-sm">(128 Customer Reviews)</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+                {% if product.discount_price %}
+                <span class="text-4xl font-bold text-primary">${{ product.discount_price }}</span>
+                <span class="text-2xl text-gray-400 line-through">${{ product.price }}</span>
+                <span class="px-3 py-1 bg-secondary/10 text-secondary text-sm font-bold rounded-full">Save ${{ product.price|subtract:product.discount_price }}</span>
+                {% else %}
+                <span class="text-4xl font-bold text-primary">${{ product.price }}</span>
+                {% endif %}
+            </div>
+
+            <p class="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
+                {{ product.description }}
+            </p>
+
+            <div class="space-y-6 pt-4">
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center glass rounded-full p-1" x-data="{ qty: 1 }">
+                        <button @click="if(qty > 1) qty--" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/50 transition-colors">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <input type="number" name="quantity" x-model="qty" class="w-12 text-center bg-transparent font-bold focus:outline-none">
+                        <button @click="qty++" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/50 transition-colors">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                    <form action="{% url 'cart:add_to_cart' product.id %}" method="POST" class="flex-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" :value="qty">
+                        <button type="submit" class="w-full btn-premium py-4 flex items-center justify-center gap-3">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </form>
+                    <form action="{% url 'cart:toggle_wishlist' product.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="w-14 h-14 rounded-full glass flex items-center justify-center text-gray-600 dark:text-white hover:text-red-500 transition-colors">
+                            <i class="far fa-heart text-xl"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 py-8 border-y border-gray-100 dark:border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-truck text-primary"></i>
+                        <span class="text-sm text-gray-500">Free delivery on orders over $100</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-rotate text-primary"></i>
+                        <span class="text-sm text-gray-500">30 days return policy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="mt-24">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-12">Related <span class="text-primary">Products</span></h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for related in related_products %}
+            <div class="glass-card overflow-hidden group">
+                <div class="relative h-64 overflow-hidden">
+                    {% if related.images.all %}
+                    <img src="{{ related.images.first.image.url }}" alt="{{ related.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    {% endif %}
+                    <a href="{{ related.get_absolute_url }}" class="absolute inset-0 z-10"></a>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-bold text-gray-800 dark:text-white mb-2">{{ related.name }}</h3>
+                    <p class="text-primary font-bold">${{ related.price }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

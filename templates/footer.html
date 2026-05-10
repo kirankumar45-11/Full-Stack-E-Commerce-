@@ -1,0 +1,78 @@
+<footer class="bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-slate-800 pt-16 pb-8 transition-colors duration-300">
+    <div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+            <!-- Brand -->
+            <div class="space-y-6">
+                <a href="{% url 'core:home' %}" class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center text-white shadow-lg">
+                        <i class="fas fa-shopping-bag text-lg"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-gray-800 dark:text-white tracking-tight">Shop<span class="text-primary">Verse</span></span>
+                </a>
+                <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+                    Elevate your shopping experience with ShopVerse. Premium quality, modern design, and seamless checkout.
+                </p>
+                <div class="flex items-center gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-primary hover:text-white transition-all">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-primary hover:text-white transition-all">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-primary hover:text-white transition-all">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 dark:text-white mb-6">Quick Links</h4>
+                <ul class="space-y-4">
+                    <li><a href="{% url 'core:home' %}" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Home</a></li>
+                    <li><a href="{% url 'products:product_list' %}" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Shop</a></li>
+                    <li><a href="{% url 'core:contact' %}" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Contact Us</a></li>
+                    <li><a href="{% url 'core:faq' %}" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">FAQs</a></li>
+                </ul>
+            </div>
+
+            <!-- Customer Service -->
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 dark:text-white mb-6">Customer Care</h4>
+                <ul class="space-y-4">
+                    <li><a href="#" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Shipping Policy</a></li>
+                    <li><a href="#" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Return & Refund</a></li>
+                    <li><a href="#" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="text-gray-500 dark:text-gray-400 hover:text-primary transition-colors">Privacy Policy</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 dark:text-white mb-6">Newsletter</h4>
+                <p class="text-gray-500 dark:text-gray-400 mb-6 text-sm">
+                    Subscribe to get notified about product launches and special offers.
+                </p>
+                <form action="{% url 'core:newsletter' %}" method="POST" class="relative">
+                    {% csrf_token %}
+                    <input type="email" placeholder="Your email address" class="w-full bg-gray-100 dark:bg-slate-800 rounded-full px-6 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm">
+                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-16 pt-8 border-t border-gray-100 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-gray-500 dark:text-gray-400 text-sm text-center">
+                © 2026 ShopVerse. Built with <i class="fas fa-heart text-red-500"></i> by Antigravity AI.
+            </p>
+            <div class="flex items-center gap-6">
+                <i class="fab fa-cc-visa text-2xl text-gray-400"></i>
+                <i class="fab fa-cc-mastercard text-2xl text-gray-400"></i>
+                <i class="fab fa-cc-paypal text-2xl text-gray-400"></i>
+                <i class="fab fa-cc-apple-pay text-2xl text-gray-400"></i>
+            </div>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-12">My <span class="text-secondary">Wishlist</span></h1>
+
+    {% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        {% for product in products %}
+        <div class="glass-card overflow-hidden group">
+            <div class="relative h-64 overflow-hidden">
+                {% if product.images.all %}
+                <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                {% else %}
+                <div class="w-full h-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i class="fas fa-image text-4xl text-gray-300"></i>
+                </div>
+                {% endif %}
+                
+                <div class="absolute inset-x-0 bottom-4 flex justify-center gap-2 translate-y-20 group-hover:translate-y-0 transition-transform duration-300">
+                    <form action="{% url 'cart:add_to_cart' product.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center shadow-lg hover:bg-primary hover:text-white transition-colors">
+                            <i class="fas fa-shopping-cart"></i>
+                        </button>
+                    </form>
+                    <a href="{{ product.get_absolute_url }}" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center shadow-lg hover:bg-primary hover:text-white transition-colors">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <form action="{% url 'cart:toggle_wishlist' product.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="w-10 h-10 rounded-full bg-white text-red-500 flex items-center justify-center shadow-lg hover:bg-red-500 hover:text-white transition-colors">
+                            <i class="fas fa-heart text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <p class="text-xs text-primary font-bold uppercase mb-2">{{ product.category.name }}</p>
+                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2 line-clamp-1">
+                    <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                </h3>
+                <div class="flex items-center justify-between">
+                    <span class="text-xl font-bold text-primary">${{ product.get_price }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-24 glass rounded-3xl">
+        <div class="w-24 h-24 bg-secondary/10 rounded-full flex items-center justify-center text-4xl text-secondary mx-auto mb-8">
+            <i class="far fa-heart"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Your wishlist is empty</h2>
+        <p class="text-gray-500 mb-8">Save items you love to your wishlist and shop them later.</p>
+        <a href="{% url 'products:product_list' %}" class="btn-premium bg-gradient-to-r from-secondary to-pink-500">Explore Products</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-12">Order <span class="text-primary">History</span></h1>
+
+    {% if orders %}
+    <div class="space-y-6">
+        {% for order in orders %}
+        <div class="glass p-8 rounded-3xl animate-fade-in">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-6">
+                    <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl font-bold">
+                        #{{ order.id }}
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Ordered on {{ order.created_at|date:"M d, Y" }}</p>
+                        <p class="text-xl font-bold text-gray-800 dark:text-white">${{ order.final_price }}</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-8">
+                    <div class="text-center">
+                        <p class="text-[10px] text-gray-400 uppercase font-bold mb-1 tracking-widest">Status</p>
+                        <span class="px-4 py-1 rounded-full text-xs font-bold uppercase 
+                            {% if order.status == 'Delivered' %}bg-green-100 text-green-600
+                            {% elif order.status == 'Cancelled' %}bg-red-100 text-red-600
+                            {% else %}bg-blue-100 text-blue-600{% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] text-gray-400 uppercase font-bold mb-1 tracking-widest">Payment</p>
+                        <span class="px-4 py-1 rounded-full text-xs font-bold uppercase 
+                            {% if order.is_paid %}bg-green-100 text-green-600{% else %}bg-red-100 text-red-600{% endif %}">
+                            {% if order.is_paid %}Paid{% else %}Unpaid{% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'orders:order_detail' order.id %}" class="btn-premium py-2 px-6 text-sm">Details</a>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-8 border-t border-gray-100 dark:border-slate-800 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {% for item in order.items.all %}
+                <div class="aspect-square rounded-xl overflow-hidden glass-card group relative">
+                    {% if item.product.images.all %}
+                    <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                    {% endif %}
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2">
+                        <p class="text-[10px] text-white font-bold text-center leading-tight">{{ item.product.name }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-24 glass rounded-3xl">
+        <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center text-4xl text-primary mx-auto mb-8">
+            <i class="fas fa-box-open"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">No orders yet</h2>
+        <p class="text-gray-500 mb-8">You haven't placed any orders yet. Start exploring our premium collection.</p>
+        <a href="{% url 'products:product_list' %}" class="btn-premium">Shop Now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

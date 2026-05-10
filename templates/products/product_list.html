@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <div class="flex flex-col lg:flex-row gap-12">
+        <!-- Sidebar Filters -->
+        <aside class="w-full lg:w-1/4 space-y-8">
+            <div class="glass p-8 rounded-3xl sticky top-24">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Filters</h3>
+                
+                <form method="GET" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                        <select name="category" class="w-full bg-white/50 dark:bg-slate-800/50 border border-white/20 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                            <option value="">All Categories</option>
+                            {% for cat in all_categories %}
+                            <option value="{{ cat.name }}" {% if request.GET.category == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Price Range</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" name="min_price" placeholder="Min" value="{{ request.GET.min_price }}" class="w-full bg-white/50 dark:bg-slate-800/50 border border-white/20 rounded-xl px-4 py-2 text-sm">
+                            <span class="text-gray-400">-</span>
+                            <input type="number" name="max_price" placeholder="Max" value="{{ request.GET.max_price }}" class="w-full bg-white/50 dark:bg-slate-800/50 border border-white/20 rounded-xl px-4 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full btn-premium py-2">Apply Filters</button>
+                    <a href="{% url 'products:product_list' %}" class="block text-center text-sm text-gray-500 hover:text-primary transition-colors">Clear All</a>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Product Grid -->
+        <div class="w-full lg:w-3/4">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                    {% if category %}{{ category.name }}{% elif request.GET.q %}Search results for "{{ request.GET.q }}"{% else %}All Products{% endif %}
+                </h1>
+                <p class="text-gray-500 text-sm">{{ products.count }} products found</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for product in products %}
+                <div class="glass-card overflow-hidden group">
+                    <div class="relative h-64 overflow-hidden">
+                        {% if product.images.all %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        {% else %}
+                        <div class="w-full h-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center">
+                            <i class="fas fa-image text-4xl text-gray-300 dark:text-slate-600"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="absolute top-4 left-4">
+                            {% if product.discount_price %}
+                            <span class="px-3 py-1 bg-secondary text-white text-[10px] font-bold rounded-full uppercase">Sale</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="absolute inset-x-0 bottom-4 flex justify-center gap-2 translate-y-20 group-hover:translate-y-0 transition-transform duration-300">
+                            <form action="{% url 'cart:add_to_cart' product.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center shadow-lg hover:bg-primary hover:text-white transition-colors">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </form>
+                            <a href="{{ product.get_absolute_url }}" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center shadow-lg hover:bg-primary hover:text-white transition-colors">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <form action="{% url 'cart:toggle_wishlist' product.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center shadow-lg hover:bg-primary hover:text-white transition-colors">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <p class="text-xs text-primary font-bold uppercase mb-2">{{ product.category.name }}</p>
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2 line-clamp-1">
+                            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                        </h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                {% if product.discount_price %}
+                                <span class="text-xl font-bold text-primary">${{ product.discount_price }}</span>
+                                <span class="text-sm text-gray-400 line-through">${{ product.price }}</span>
+                                {% else %}
+                                <span class="text-xl font-bold text-primary">${{ product.price }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-3 text-center py-20">
+                    <i class="fas fa-search text-6xl text-gray-200 mb-6"></i>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">No products found</h3>
+                    <p class="text-gray-500">Try adjusting your filters or search query.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <div class="mt-12 flex justify-center gap-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="w-10 h-10 rounded-xl glass flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                <span class="px-6 h-10 rounded-xl glass flex items-center justify-center font-bold">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="w-10 h-10 rounded-xl glass flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

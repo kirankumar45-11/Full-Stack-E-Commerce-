@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopVerse - Premium E-commerce{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#ec4899',
+                        accent: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 dark:bg-slate-900 transition-colors duration-300" x-data="{ darkMode: localStorage.getItem('darkMode') === 'true' }" :class="{ 'dark': darkMode }">
+    
+    {% include 'navbar.html' %}
+
+    <main class="min-h-screen pt-20">
+        {% if messages %}
+            <div class="fixed top-24 right-4 z-50 flex flex-col gap-2">
+                {% for message in messages %}
+                    <div class="p-4 rounded-xl shadow-lg border {% if message.tags == 'success' %}bg-green-50 border-green-200 text-green-800{% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-800{% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %} animate-fade-in" x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    {% include 'footer.html' %}
+
+    <!-- AI Chatbot -->
+    <div x-data="{ chatOpen: false }" class="fixed bottom-8 right-8 z-[60]">
+        <button @click="chatOpen = !chatOpen" class="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full shadow-2xl flex items-center justify-center text-white text-2xl hover:scale-110 transition-transform">
+            <i class="fas" :class="chatOpen ? 'fa-times' : 'fa-comment-dots'"></i>
+        </button>
+
+        <div x-show="chatOpen" x-transition class="absolute bottom-20 right-0 w-80 sm:w-96 glass rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+            <div class="bg-gradient-to-r from-primary to-secondary p-6 text-white">
+                <h4 class="font-bold flex items-center gap-2">
+                    <i class="fas fa-robot"></i> ShopVerse Assistant
+                </h4>
+                <p class="text-xs opacity-80">AI-powered support</p>
+            </div>
+            <div class="h-80 p-6 overflow-y-auto bg-white/50 dark:bg-slate-900/50 space-y-4" id="chat-messages">
+                <div class="flex gap-2">
+                    <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs shrink-0"><i class="fas fa-robot"></i></div>
+                    <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm text-sm">
+                        Hello! I'm your ShopVerse assistant. How can I help you today?
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-white/20">
+                <div class="flex gap-2">
+                    <input type="text" placeholder="Type a message..." class="flex-1 bg-gray-100 dark:bg-slate-800 rounded-full px-4 py-2 text-sm focus:outline-none">
+                    <button class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center"><i class="fas fa-paper-plane text-xs"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

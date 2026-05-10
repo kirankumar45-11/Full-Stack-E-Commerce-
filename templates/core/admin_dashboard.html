@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - ShopVerse{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-12">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Sales <span class="text-primary">Analytics</span></h1>
+        <div class="flex gap-4">
+            <a href="/admin/" class="btn-premium py-2 px-6">Open Django Admin</a>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        <div class="glass p-8 rounded-3xl space-y-4">
+            <div class="w-12 h-12 bg-green-100 text-green-500 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Total Revenue</p>
+                <h3 class="text-3xl font-bold text-gray-900 dark:text-white">${{ total_sales }}</h3>
+            </div>
+        </div>
+        <div class="glass p-8 rounded-3xl space-y-4">
+            <div class="w-12 h-12 bg-blue-100 text-blue-500 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Total Orders</p>
+                <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_orders }}</h3>
+            </div>
+        </div>
+        <div class="glass p-8 rounded-3xl space-y-4">
+            <div class="w-12 h-12 bg-purple-100 text-purple-500 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fas fa-box"></i>
+            </div>
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Total Products</p>
+                <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_products }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Sales Chart -->
+        <div class="glass p-8 rounded-3xl">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-8">Sales Overview</h3>
+            <canvas id="salesChart" height="300"></canvas>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="glass p-8 rounded-3xl">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-8">Recent Orders</h3>
+            <div class="space-y-6">
+                {% for order in recent_orders %}
+                <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-white/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                            #{{ order.id }}
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800 dark:text-white">{{ order.first_name }} {{ order.last_name }}</p>
+                            <p class="text-xs text-gray-500">{{ order.created_at|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-gray-900 dark:text-white">${{ order.final_price }}</p>
+                        <span class="text-[10px] px-2 py-1 rounded-full uppercase font-bold {% if order.is_paid %}bg-green-100 text-green-600{% else %}bg-red-100 text-red-600{% endif %}">
+                            {% if order.is_paid %}Paid{% else %}Unpaid{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center">No orders yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Sales ($)',
+                data: {{ chart_data|safe }},
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointBackgroundColor: '#6366f1',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Complete Payment - ShopVerse{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-24 text-center">
+    <div class="max-w-2xl mx-auto glass p-12 rounded-3xl animate-fade-in">
+        <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center text-3xl text-primary mx-auto mb-8">
+            <i class="fas fa-credit-card"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Complete Your Payment</h2>
+        <p class="text-gray-500 mb-8 text-lg">Order #{{ order.id }} - Total Amount: <span class="font-bold text-primary">${{ order.final_price }}</span></p>
+        
+        <button id="pay-btn" class="btn-premium px-12 py-4 text-xl">
+            Pay Now with Razorpay
+        </button>
+
+        <p class="mt-8 text-sm text-gray-400">
+            <i class="fas fa-lock mr-2"></i> Your payment is secured with industry-standard encryption.
+        </p>
+    </div>
+</div>
+
+<!-- Razorpay Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_merchant_key }}",
+        "amount": "{{ amount }}",
+        "currency": "{{ currency }}",
+        "name": "ShopVerse",
+        "description": "Payment for Order #{{ order.id }}",
+        "image": "{% static 'images/logo.png' %}",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function (response){
+            // Submit the response to the verification view
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{{ callback_url }}";
+            
+            var order_id_input = document.createElement('input');
+            order_id_input.type = 'hidden';
+            order_id_input.name = 'razorpay_order_id';
+            order_id_input.value = response.razorpay_order_id;
+            
+            var payment_id_input = document.createElement('input');
+            payment_id_input.type = 'hidden';
+            payment_id_input.name = 'razorpay_payment_id';
+            payment_id_input.value = response.razorpay_payment_id;
+            
+            var signature_input = document.createElement('input');
+            signature_input.type = 'hidden';
+            signature_input.name = 'razorpay_signature';
+            signature_input.value = response.razorpay_signature;
+            
+            form.appendChild(order_id_input);
+            form.appendChild(payment_id_input);
+            form.appendChild(signature_input);
+            document.body.appendChild(form);
+            form.submit();
+        },
+        "prefill": {
+            "name": "{{ order.user.username }}",
+            "email": "{{ order.user.email }}",
+            "contact": "{{ order.phone }}"
+        },
+        "theme": {
+            "color": "#6366f1"
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    document.getElementById('pay-btn').onclick = function(e){
+        rzp1.open();
+        e.preventDefault();
+    }
+</script>
+{% endblock %}
